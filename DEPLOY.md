@@ -8,7 +8,7 @@ This guide walks you through deploying **SkillBridge** to production using **Mon
 
 - **Frontend & API**: Next.js 16 App Router hosted on **Vercel**
 - **Database**: **MongoDB Atlas** (M0 Free Tier or Dedicated Cluster)
-- **ORM / Query Engine**: **Prisma ORM** (`prisma/schema.mongo.prisma`)
+- **ORM / Query Engine**: **Prisma ORM** (`prisma/schema.prisma`)
 - **Authentication**: NextAuth v5 with stateless JWT sessions (no database locks or session adapter required)
 - **Data Protection**: AES-256-GCM symmetric encryption for uploaded resume text (`src/lib/crypto.ts`)
 - **Intelligence**: Dual-mode engine (instant heuristic fallback or Google Gemini API)
@@ -83,7 +83,7 @@ Save this string for `AUTH_SECRET`.
 ### 2.3 Push MongoDB Prisma Schema
 Run `prisma db push` pointing to your MongoDB Atlas connection:
 ```bash
-DATABASE_URL="mongodb+srv://<user>:<password>@cluster.mongodb.net/skillbridge?retryWrites=true&w=majority" npm run db:push:mongo
+DATABASE_URL="mongodb+srv://<user>:<password>@cluster.mongodb.net/skillbridge?retryWrites=true&w=majority" npm run db:push
 ```
 This automatically provisions collections and indexes on Atlas:
 - `users` (index on `email`)
@@ -195,18 +195,3 @@ Add the following Environment Variables in the Vercel project configuration:
 5. **PWA & Mobile Verification**:
    - Open Chrome DevTools Device Mode (or open the URL on mobile Safari / Chrome).
    - Verify hamburger menu drawer, responsive layouts, and PWA manifest at `/manifest.webmanifest`.
-
----
-
-## Switching Between Environments
-
-- **Local Zero-Config Offline Dev**: Uses SQLite (`file:./dev.db`).
-  ```bash
-  npm run dev
-  ```
-- **Local MongoDB Dev**: Set `DATABASE_URL="mongodb+srv://..."` in `.env.local` and run:
-  ```bash
-  npm run db:generate:mongo
-  npm run dev
-  ```
-- **Production (Vercel)**: Automatically connects to MongoDB Atlas using the configured Vercel environment variables.

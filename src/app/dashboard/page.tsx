@@ -113,8 +113,11 @@ function DashboardContent() {
   // Fetch roles and profile on mount
   useEffect(() => {
     fetch("/api/roles")
-      .then((res) => res.json())
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.error) {
+          throw new Error(data.error || "Could not load roles");
+        }
         if (data.roles && data.roles.length > 0) {
           setRoles(data.roles);
           if (queryRole && data.roles.some((r: RoleOption) => r.id === queryRole)) {
@@ -125,7 +128,10 @@ function DashboardContent() {
           }
         }
       })
-      .catch((err) => console.error("Error loading roles:", err));
+      .catch((err) => {
+        console.error("Error loading roles:", err);
+        toast({ type: "error", title: "Could not load roles" });
+      });
 
     fetch("/api/profile")
       .then((res) => res.json())
@@ -141,7 +147,7 @@ function DashboardContent() {
         }
       })
       .catch((err) => console.error("Error loading profile:", err));
-  }, [queryRole]);
+  }, [queryRole, toast]);
 
   // Presets
   const loadAlexProfile = () => {

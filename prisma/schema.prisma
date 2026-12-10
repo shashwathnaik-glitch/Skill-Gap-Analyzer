@@ -1,15 +1,15 @@
-// SkillBridge Prisma Schema (SQLite for local zero-config, Postgres-compatible structure)
+// SkillBridge Production Prisma Schema (MongoDB Atlas)
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
 generator client {
   provider = "prisma-client-js"
 }
 
-datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
-}
-
 model User {
-  id             String    @id @default(cuid())
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
   email          String    @unique
   emailVerified  DateTime?
   name           String?
@@ -20,8 +20,6 @@ model User {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  accounts       Account[]
-  sessions       Session[]
   profile        Profile?
   analyses       Analysis[]
   progressEvents ProgressEvent[]
@@ -29,49 +27,9 @@ model User {
   @@map("users")
 }
 
-model Account {
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String?
-  access_token      String?
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String?
-  session_state     String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([provider, providerAccountId])
-  @@map("accounts")
-}
-
-model Session {
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("sessions")
-}
-
-model VerificationToken {
-  identifier String
-  token      String
-  expires    DateTime
-
-  @@id([identifier, token])
-  @@map("verification_tokens")
-}
-
 model Profile {
-  id            String   @id @default(cuid())
-  userId        String   @unique
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @unique @db.ObjectId
   rawTextEnc    String?
   parsedData    Json
   createdAt     DateTime @default(now())
@@ -84,9 +42,9 @@ model Profile {
 }
 
 model ProfileSkill {
-  id            String       @id @default(cuid())
-  profileId     String
-  skillId       String
+  id            String       @id @default(auto()) @map("_id") @db.ObjectId
+  profileId     String       @db.ObjectId
+  skillId       String       @db.ObjectId
   proficiency   Int
   evidenceType  String       @default("SELF_RATED")
   evidenceNotes String?
@@ -99,7 +57,7 @@ model ProfileSkill {
 }
 
 model Skill {
-  id            String        @id @default(cuid())
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
   canonicalName String        @unique
   category      String        @default("TECHNICAL")
   aliases       String        @default("[]")
@@ -114,7 +72,7 @@ model Skill {
 }
 
 model Role {
-  id          String    @id @default(cuid())
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
   slug        String    @unique
   title       String
   seniority   String    @default("ENTRY")
@@ -129,9 +87,9 @@ model Role {
 }
 
 model RoleSkill {
-  id             String  @id @default(cuid())
-  roleId         String
-  skillId        String
+  id             String  @id @default(auto()) @map("_id") @db.ObjectId
+  roleId         String  @db.ObjectId
+  skillId        String  @db.ObjectId
   required       Boolean @default(true)
   weight         Float   @default(1.0)
   minProficiency Int     @default(3)
@@ -144,9 +102,9 @@ model RoleSkill {
 }
 
 model Analysis {
-  id         String   @id @default(cuid())
-  userId     String
-  roleId     String
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String   @db.ObjectId
+  roleId     String   @db.ObjectId
   score      Float
   breakdown  Json
   aiInsights Json?
@@ -158,13 +116,14 @@ model Analysis {
   gaps         Gap[]
   roadmapItems RoadmapItem[]
 
+  @@index([userId, createdAt])
   @@map("analyses")
 }
 
 model Gap {
-  id                  String    @id @default(cuid())
-  analysisId          String
-  skillId             String
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  analysisId          String    @db.ObjectId
+  skillId             String    @db.ObjectId
   status              String    @default("MISSING")
   userProficiency     Int       @default(0)
   requiredProficiency Int       @default(3)
@@ -178,9 +137,9 @@ model Gap {
 }
 
 model RoadmapItem {
-  id             String       @id @default(cuid())
-  analysisId     String
-  skillId        String
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  analysisId     String       @db.ObjectId
+  skillId        String       @db.ObjectId
   phase          String       @default("DAYS_30")
   title          String
   whyItMatters   String
@@ -195,13 +154,14 @@ model RoadmapItem {
   analysis Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
   skill    Skill    @relation(fields: [skillId], references: [id])
 
+  @@index([analysisId])
   @@map("roadmap_items")
 }
 
 model ProgressEvent {
-  id         String   @id @default(cuid())
-  userId     String
-  analysisId String?
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String   @db.ObjectId
+  analysisId String?  @db.ObjectId
   eventType  String
   payload    Json?
   createdAt  DateTime @default(now())

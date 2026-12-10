@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Chip } from "@/components/ui/Chip";
+import { useToast } from "@/components/ui/Toast";
 import Link from "next/link";
 import { Search, Compass, ArrowRight } from "lucide-react";
 
@@ -21,20 +22,29 @@ interface RoleItem {
 }
 
 export default function RolesPage() {
+  const { toast } = useToast();
   const [roles, setRoles] = useState<RoleItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [selectedSeniority, setSelectedSeniority] = useState("ALL");
 
   useEffect(() => {
     fetch("/api/roles")
-      .then((res) => res.json())
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.error) {
+          throw new Error(data.error || "Could not load roles");
+        }
         if (data.roles) setRoles(data.roles);
       })
-      .catch((err) => console.error(err))
+      .catch((err) => {
+        console.error(err);
+        setError("Could not load roles");
+        toast({ type: "error", title: "Could not load roles" });
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [toast]);
 
   const filteredRoles = roles.filter((role) => {
     const matchesSearch =
@@ -107,8 +117,12 @@ export default function RolesPage() {
         ) : filteredRoles.length === 0 ? (
           <div className="card p-12 text-center text-muted space-y-2">
             <Compass className="w-8 h-8 mx-auto text-muted/60" />
-            <h3 className="font-semibold text-ink">No roles match your search</h3>
-            <p className="text-xs text-muted">Try a different keyword or reset filters.</p>
+            <h3 className="font-semibold text-ink">
+              {error ? error : "No roles match your search"}
+            </h3>
+            <p className="text-xs text-muted">
+              {error ? "Please try refreshing the page." : "Try a different keyword or reset filters."}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

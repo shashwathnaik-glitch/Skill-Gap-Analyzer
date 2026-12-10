@@ -9,20 +9,13 @@ Inspired by [SkillGap AI](https://skillgapai.in/#assessment), SkillBridge delive
 ## ⚡ Quick Start
 
 ### 1. Prerequisites & Database Setup
-- **Default (Zero-Config Local Dev)**: **SQLite** (`DATABASE_URL="file:./dev.db"`). Completely self-contained, pre-seeded with 114 skills and 12 roles. Requires no background database service or Docker.
-- **Production (MongoDB Atlas)**: Recommended production database. See [DEPLOY.md](file:///c:/Users/kpmun/OneDrive/Desktop/sg/DEPLOY.md) for full step-by-step Atlas setup and Vercel deployment instructions:
+- **MongoDB Atlas**: Configure `DATABASE_URL` in `.env` (see `.env.example` and [DEPLOY.md](./DEPLOY.md) for full step-by-step Atlas setup and Vercel deployment instructions):
   ```bash
   # Push MongoDB schema and seed:
-  DATABASE_URL="mongodb+srv://..." npm run db:push:mongo
-  DATABASE_URL="mongodb+srv://..." npm run db:seed
+  npm run db:push
+  npm run db:seed
   # Verify connectivity:
-  DATABASE_URL="mongodb+srv://..." npm run verify:atlas
-  ```
-- **Local Containerized Alternative (PostgreSQL)**: Supported via Docker Compose:
-  ```bash
-  docker compose up -d postgres
-  # In .env: DATABASE_URL="postgresql://skillbridge:skillbridge@localhost:5432/skillbridge"
-  npx prisma db push && npm run db:seed
+  npm run verify:atlas
   ```
 
 ### 2. Install & Start Development Server
@@ -122,7 +115,7 @@ Tests database seeding, user authentication, score calculation, gap distribution
 - **Runtime**: React `19.3.0` & TypeScript `5.x`
 - **Authentication**: [Auth.js / NextAuth](https://authjs.dev/) `5.0.0-beta.32` (Credentials Provider, JWT Session)
 - **Database ORM**: [Prisma](https://www.prisma.io/) `6.19.3` (`@prisma/client@6.19.3`)
-- **Database Engines**: SQLite (`file:./dev.db`) for zero-daemon local dev; MongoDB Atlas for production deployment; PostgreSQL supported via Docker Compose
+- **Database**: MongoDB Atlas
 - **Visualization**: [Recharts](https://recharts.org/) `3.10.1` (Interactive Radar Chart & Area Score Trends)
 - **AI Integration**: Multi-provider architecture (`GeminiProvider` via `@google/generative-ai` + deterministic heuristic fallback with Zod schema validation)
 - **Styling**: Tailwind CSS v4 + Clinical Editorial Light Theme design tokens with glassmorphism and responsive layouts

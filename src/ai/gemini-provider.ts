@@ -1,4 +1,4 @@
-﻿// lib/ai/gemini-provider.ts
+// lib/ai/gemini-provider.ts
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import type { AIProvider, InsightResult, ExtractedRole, ParsedResume } from "./types";
 import { InsightResultSchema, ExtractedRoleSchema, ParsedResumeSchema } from "./types";
@@ -52,7 +52,7 @@ export class GeminiProvider implements AIProvider {
   constructor() {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
-    const modelName = process.env.GEMINI_MODEL ?? "gemini-1.5-flash";
+    const modelName = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
     const genAI = new GoogleGenerativeAI(apiKey);
     this.model = genAI.getGenerativeModel({
       model: modelName,
