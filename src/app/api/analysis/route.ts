@@ -6,6 +6,7 @@ import { computeScore } from "@/scoring/engine";
 import type { SkillInput, RoleRequirement } from "@/scoring/types";
 import { generateRoadmap } from "@/roadmap/generator";
 import { getAIProvider } from "@/ai";
+import { buildInterviewQuestions, type InterviewQuestion } from "@/ai/interview-questions";
 
 const AnalysisSchema = z.object({
   roleId: z.string().min(1),
@@ -75,11 +76,27 @@ export async function POST(req: NextRequest) {
       required: g.required,
     }));
 
-    let aiInsights = null;
+    let aiInsights: (Awaited<ReturnType<typeof ai.generateInsights>> & {
+      interviewQuestions?: InterviewQuestion[];
+    }) | null = null;
     try {
       aiInsights = await ai.generateInsights(profileSummary, role.title, aiGapsInput);
     } catch (e) {
       console.error("[analysis] AI insights failed:", e instanceof Error ? e.message : "unknown");
+    }
+
+    if (aiInsights) {
+      try {
+        aiInsights = {
+          ...aiInsights,
+          interviewQuestions: buildInterviewQuestions(role.title, aiGapsInput),
+        };
+      } catch (e) {
+        console.error(
+          "[analysis] interview questions failed:",
+          e instanceof Error ? e.message : "unknown"
+        );
+      }
     }
 
     // Persist analysis
